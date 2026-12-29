@@ -5,9 +5,9 @@
 <title>Retirement planner (test version)</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
-:root{--bg:#f4f6f5;--card:#fff;--ink:#14211f;--mute:#4c5c5a;--line:#dde3e2;--accent:#0b5c63;--on:#fff;--warn:#8a4b00;--good:#14663a;--bad:#a3261b;--field:#fff;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101615;--card:#182120;--ink:#e8efee;--mute:#a3b3b1;--line:#2e3b39;--accent:#63c5cc;--on:#08262a;--warn:#f0b366;--good:#7fd19f;--bad:#ff9b8f;--field:#0f1716;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#101615;--card:#182120;--ink:#e8efee;--mute:#a3b3b1;--line:#2e3b39;--accent:#63c5cc;--on:#08262a;--warn:#f0b366;--good:#7fd19f;--bad:#ff9b8f;--field:#0f1716;color-scheme:dark}
+:root{--bg:#f4f6f5;--card:#fff;--ink:#14211f;--mute:#4c5c5a;--line:#dde3e2;--accent:#0b5c63;--on:#fff;--warn:#8a4b00;--good:#14663a;--bad:#a3261b;--field:#fff;--inbg:#e8f3fd;--inline:#93bde6;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101615;--card:#182120;--ink:#e8efee;--mute:#a3b3b1;--line:#2e3b39;--accent:#63c5cc;--on:#08262a;--warn:#f0b366;--good:#7fd19f;--bad:#ff9b8f;--field:#0f1716;--inbg:#14263a;--inline:#3f6a96;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101615;--card:#182120;--ink:#e8efee;--mute:#a3b3b1;--line:#2e3b39;--accent:#63c5cc;--on:#08262a;--warn:#f0b366;--good:#7fd19f;--bad:#ff9b8f;--field:#0f1716;--inbg:#14263a;--inline:#3f6a96;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
 .wrap{display:flex;flex-wrap:wrap;gap:16px;padding:16px;max-width:1280px;margin:0 auto;align-items:flex-start}
@@ -44,6 +44,12 @@ th:not(:first-child),td:not(:first-child){vertical-align:top}#levels td{white-sp
 .d{display:block;font-size:12px;color:var(--mute)}
 #status{color:var(--mute);font-size:13px;min-height:20px}
 textarea{width:100%;min-height:90px;font:12px ui-monospace,monospace}
+/* shaded = you can change it; unshaded cards = calculated */
+aside{background:var(--inbg);border:2px solid var(--inline);border-radius:12px;padding:12px}
+aside details{background:var(--inbg);border-color:var(--inline)}
+aside input,aside select,aside textarea{border-color:var(--inline)}
+main select,main input{background:var(--inbg);border:2px solid var(--inline)}
+.key{display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-right:6px;background:var(--inbg);border:2px solid var(--inline);border-radius:3px}
 </style>
 </head>
 <body>
@@ -51,7 +57,10 @@ textarea{width:100%;min-height:90px;font:12px ui-monospace,monospace}
 <p class="card" style="flex:1 1 100%;margin:0"><strong>Test version. The starting numbers are made up, so replace them with your own.</strong> Built for a married couple who live in California or Wisconsin today. Health premiums are rough estimates for one California and one Wisconsin location, so enter your own. An educational tool, not financial or tax advice. Returns are not guaranteed. Your entries are saved only in this browser.</p>
 <aside aria-label="Your assumptions">
 <h1>Retirement workbench</h1>
-<p class="hint">Change anything. Results update by themselves. Changed items are highlighted. Money is in today's dollars.</p>
+<p class="hint" id="version">Version 20261228-01</p>
+<p class="hint"><strong>Educational tool, not financial or tax advice. Returns are not guaranteed.</strong></p>
+<p class="hint"><span class="key" aria-hidden="true"></span><strong>Shaded areas are yours to change.</strong> Unshaded cards are calculated.</p>
+<p class="hint">Results update by themselves. Changed items are highlighted. Money is in today's dollars.</p>
 <div id="form"></div>
 <div class="row"><button type="button" id="reset">Reset all</button><button type="button" id="copy">Copy my settings</button></div>
 <details><summary>Load settings</summary><div class="fields"><textarea id="paste" aria-label="Settings text" placeholder="Paste settings here"></textarea><button type="button" id="load">Load</button></div></details>
@@ -60,8 +69,9 @@ textarea{width:100%;min-height:90px;font:12px ui-monospace,monospace}
 <div class="row"><button type="button" id="pin">Pin these results</button><button type="button" id="unpin" hidden>Clear pin</button><span id="status" role="status"></span></div>
 <p class="warn" id="warn" hidden></p>
 <section class="card"><h2>What you could spend each month</h2>
+<p class="hint">The monthly figures below are yours to spend. The planner has <strong>already paid</strong> your mortgage, health costs, income taxes and any change in property tax out of your savings and retirement income, so you don't need extra money for them. Your need is today's spending (including your current property tax) without mortgage, college and work costs, plus travel.</p>
 <div class="row"><label>Retire at <select id="age"></select></label><label>Comfort level <select id="level"><option value="0">Stretch</option><option value="1" selected>Balanced</option><option value="2">Cautious</option></select></label></div>
-<div style="overflow-x:auto"><table id="levels"></table></div><p class="hint">Lifestyle and your need exclude mortgage, health costs, income taxes and any change in property tax. These are added on top. Your need is today's spending without mortgage, college and work costs, plus travel.</p></section>
+<div style="overflow-x:auto"><table id="levels"></table></div></section>
 <section class="card"><h2>Home sale if you move</h2><table id="sale"></table></section>
 <section class="card"><h2>Year by year (for checking the math)</h2>
 <div class="row">
@@ -74,7 +84,7 @@ textarea{width:100%;min-height:90px;font:12px ui-monospace,monospace}
 <div class="scroll"><table id="years"></table></div>
 <textarea id="csvOut" hidden aria-label="Table as text"></textarea>
 </section>
-<section class="card"><h2>Market data</h2><p class="hint">US history, 1928 to 2025, stored in this page. S&amp;P 500 returns with dividends and 10-year US Treasury bond returns: <a href="https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/histretSP.html" target="_blank" rel="noopener">Aswath Damodaran, NYU Stern</a>. Inflation: <a href="https://www.minneapolisfed.org/about-us/monetary-policy/inflation-calculator/consumer-price-index-1913-" target="_blank" rel="noopener">Federal Reserve Bank of Minneapolis, consumer price index</a>. No investment fees or international holdings are included. US history may look better than what comes next.</p></section>
+<section class="card"><h2>Market data</h2><p class="hint">US history, 1928 to 2025, stored in this page. S&amp;P 500 returns with dividends and 10-year US Treasury bond returns: <a href="https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/histretSP.html" target="_blank" rel="noopener" title="Aswath Damodaran, NYU Stern" aria-label="Source: Aswath Damodaran, NYU Stern">source</a>. Inflation: <a href="https://www.minneapolisfed.org/about-us/monetary-policy/inflation-calculator/consumer-price-index-1913-" target="_blank" rel="noopener" title="Federal Reserve Bank of Minneapolis, consumer price index" aria-label="Source: Federal Reserve Bank of Minneapolis, consumer price index">source</a>. No investment fees or international holdings are included. US history may look better than what comes next.</p></section>
 <section class="card"><h2>Not modelled yet</h2><p class="hint">Renting (the tool assumes you own your home and, if you move, buy the next one without a mortgage), second homes or other property, one-off sums such as an inheritance or business sale, early death of one spouse, two earners, long-term care, pensions, annuity increases or death benefits, investment fees, separate investment mixes per account. Savings above the pre-tax amount go to brokerage. Cash earns one fixed rate in every market. Once retired, brokerage dividends (2% a year) and cash interest are taxed. Tax and health rules stay as they are for 2026-27. An educational tool, not financial or tax advice. Returns are not guaranteed.</p></section>
 </main>
 </div>
@@ -243,7 +253,7 @@ const GROUPS=[
 ['Annuity (guaranteed income)',[['annType','Annuity type',[['ira','IRA or 401(k), pre-tax'],['roth','Roth IRA'],['after','Bought with after-tax money']]],['annBase','Benefit base today'],['annGrowth','Base grows per year until start %'],['annStart','Withdrawals start at your age'],['annRate','Withdrawal rate % of base'],['annTaxable','Share taxed % (after-tax only)']],true],
 ['Health costs, per person monthly',[['premium','Premium before 65, stay'],['premiumMove','Premium before 65, move'],['oop','Out of pocket before 65'],['med65','All costs from 65'],['healthGrowth','Yearly growth above inflation %']]],
 ['Current home',[['homeValue','Worth today'],['paid','What you paid'],['improvements','Improvements to add to cost'],['mortBal','Mortgage balance'],['payoff','Mortgage paid off in year'],['propNow','Property tax per year'],['homeGrowth','Value growth above inflation %']]],
-['The move',[['nextHome','Next home price'],['propNew','Property tax per year there'],['moveState','State tax after moving',[['WI','Wisconsin'],['CA','California'],['none','No income tax']]],['sellPct','Selling costs %'],['buyPct','Buying costs %']]],
+['Move when we retire',[['nextHome','Next home price'],['propNew','Property tax per year there'],['moveState','State tax after moving',[['WI','Wisconsin'],['CA','California'],['none','No income tax']]],['sellPct','Selling costs %'],['buyPct','Buying costs %']]],
 ['Investments and caution',[['stockPct','Stocks % (rest bonds)'],['returnAdj','Change to yearly return, points'],['inflation','Inflation %'],['cutPct','Spending you could cut %'],['reserveRate','Return used to judge a shortfall %']]]];
 const NAMES=['Stretch','Balanced','Cautious'],ABOUT=['works in about 3 of 5','works in about 3 of 4','works in about 19 of 20'];
 const LIMITS={retireAge:[25,80],yourAge:[25,79],spouseAge:[25,80],planAge:[75,105],claimAge:[62,70],annGrowth:[0,10],annStart:[40,85],annRate:[0,15],annTaxable:[0,100],stockPct:[0,100],gainPct:[0,100],cutPct:[0,50],inflation:[0,10],returnAdj:[-6,6],ssPct:[0,100],payoff:[2026,2070],healthGrowth:[-2,8],homeGrowth:[-3,5],reserveRate:[0,8],cashRate:[-5,5]};
